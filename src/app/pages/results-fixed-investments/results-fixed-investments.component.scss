@@ -63,15 +63,27 @@
 
 .table-scroll {
   width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
+  overflow-x: visible;
   padding-bottom: 8px;
 }
 
 .table-inner {
   width: 100%;
-  min-width: 760px;
+  min-width: 0;
+}
+
+.table-hint {
+  margin: 24px 0 12px;
+  color: #444;
+  line-height: 1.45;
+}
+
+.chart-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: center;
+  padding: 0;
 }
 
 .header_ {
@@ -116,9 +128,6 @@
     font-size: 0.8rem;
   }
 
-  .table-inner {
-    min-width: 720px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -127,7 +136,13 @@
     padding-right: 12px;
   }
 
-  .table-inner {
-    min-width: 680px;
-  }
+}
+
+.button_action, .button_action_refazer { min-height: 56px; font-size: 1rem; touch-action: manipulation; }
+.back_ { min-width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; }
+
+@media (max-width: 768px) {
+  .description_value { padding-left: 16px; padding-right: 16px; }
+  .cifrao-result { overflow-wrap: anywhere; }
+  .table-hint { padding: 0 4px; }
 }

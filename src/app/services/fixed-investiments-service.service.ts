@@ -16,13 +16,16 @@ export class FixedInvestimentsServiceService {
   total: number = 0 /// total acumulado
   lastMonthTax: number = 0 /// ultimo rendimento mensal
   currentSelic: number = 0
+  currentCdi: number = 0
+  selicDate: string = ''
+  cdiDate: string = ''
+  ratesLoading: boolean = true
+  ratesError: boolean = false
   investimentsByMonth = false
 
   constructor(private httpClient: HttpClient) {
 
-    var backend = "/api/servico/sitebcb/historicotaxasjuros"
-    //var mock = "./../../assets/mock/mockselic.json"
-    this.getApiSelic(backend)
+    this.loadCurrentRates()
   }
 
   calcFixedInvestment(inputModel: InputModel) : HistoricData[] {
@@ -178,29 +181,82 @@ export class FixedInvestimentsServiceService {
   }
 
 
-  getApiSelic(url : string) {
+  /**
+   * Busca CDI e Selic direto na API pública do Banco Central (SGS).
+   * Não usa mais o proxy "/api/..." do ambiente de desenvolvimento,
+   * que não existe no GitHub Pages/Firebase e fazia a taxa sumir em produção.
+   * Séries: 4389 = CDI anualizado (base 252), 432 = meta Selic.
+   */
+  loadCurrentRates() {
+    this.ratesLoading = true
+    this.ratesError = false
 
-    const HEADERS = {
-      'Accept': 'application/json',
-      'withCredentials':'true',
-      'Access-Control-Allow-Origin':'*'
+    let pending = 2
+    let failures = 0
+    const done = (failed: boolean) => {
+      if (failed) failures++
+      pending--
+      if (pending === 0) {
+        this.ratesLoading = false
+        this.ratesError = failures === 2
+      }
     }
 
-    const options = { headers: HEADERS };
-
-
-    return this.httpClient.get<SelicArray>(url,options).subscribe(
-      {
-        next: (result: SelicArray) => {
-          var selic = Number(Number(result.conteudo[0].MetaSelic).toFixed(2));
-          this.currentSelic = selic
+    const fetchSeries = (
+      series: number,
+      apply: (value: number, date: string) => void,
+      fallbackUrl: string
+    ) => {
+      const url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${series}/dados/ultimos/1?formato=json`
+      this.httpClient.get<Array<{ data: string, valor: string }>>(url).subscribe({
+        next: (result) => {
+          const last = result && result[0]
+          const value = last ? Number(last.valor) : NaN
+          if (!isNaN(value) && value > 0) {
+            apply(Number(value.toFixed(2)), last.data)
+            done(false)
+          } else {
+            this.fetchRateFallback(fallbackUrl, apply, done)
+          }
         },
-        error: (err: Error) => {
-          this.currentSelic = 0
-          console.log(err)
-        }
-      }
+        error: () => this.fetchRateFallback(fallbackUrl, apply, done)
+      })
+    }
+
+    fetchSeries(
+      4389,
+      (value, date) => { this.currentCdi = value; this.cdiDate = date },
+      'https://brasilapi.com.br/api/taxas/v1/cdi'
     )
+    fetchSeries(
+      432,
+      (value, date) => { this.currentSelic = value; this.selicDate = date },
+      'https://brasilapi.com.br/api/taxas/v1/selic'
+    )
+  }
+
+  private fetchRateFallback(
+    url: string,
+    apply: (value: number, date: string) => void,
+    done: (failed: boolean) => void
+  ) {
+    this.httpClient.get<{ valor: number }>(url).subscribe({
+      next: (result) => {
+        const value = Number(result?.valor)
+        if (!isNaN(value) && value > 0) {
+          apply(Number(value.toFixed(2)), '')
+          done(false)
+        } else {
+          done(true)
+        }
+      },
+      error: () => done(true)
+    })
+  }
+
+  /** Compatibilidade com chamadas antigas. */
+  getApiSelic(_url?: string) {
+    this.loadCurrentRates()
   }
 
 }

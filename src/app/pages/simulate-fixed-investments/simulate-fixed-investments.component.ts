@@ -71,6 +71,12 @@ export class SimulateFixedInvestmentsComponent {
     this.router.navigateByUrl(url);
   }
 
+  useRate(rate: number) {
+    if (!rate) return
+    this.fixedService.model.taxValue = rate
+    this.fixedService.model.taxType = "ano"
+  }
+
   updateTax(taxPerMonth : boolean) {
     this.fixedService.model.taxType = taxPerMonth ? "mês" : "ano"
   }
