@@ -1,72 +1,158 @@
-.header-table {
-  background-color: black;
-  color: white;
-  padding: 4px;
-  border-radius: 25px 25px 0px 0px;
-  font-weight: bold;
+:host {
+  display: block;
+  width: 100%;
 }
 
-.item-table-par {
-  background-color: #eeeeee;
-  color: rgb(0, 0, 0);
-  padding: 4px;
-}
-
-.item-table-impar {
-  background-color:#fefefe;
-  color: rgb(0, 0, 0);
-  padding: 4px;
-}
-
-.item-table-last {
-  border-radius: 0px 0px 25px 25px;
-  box-shadow: 0px 5px #0000000a;
-}
-
-div.row {
-  border: 1px solid;
-  border-bottom: 0px;
-  border-left: 0;
-  border-right: 0;
-  border-color: rgb(222, 222, 222);
-}
-
-.cell-editable {
-  display: flex;
+.investment-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(6.5rem, 1fr) minmax(6.5rem, 1fr) minmax(9rem, 1.25fr) minmax(7rem, 1fr) minmax(7rem, 1fr) minmax(7.5rem, 1fr);
   align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #dedede;
+  font-variant-numeric: tabular-nums;
 }
+
+.header-table {
+  background-color: #000;
+  color: #fff;
+  border-radius: 20px 20px 0 0;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.item-table-par { background-color: #f2f2f2; }
+.item-table-impar { background-color: #fff; }
+.item-table-last {
+  border-radius: 0 0 20px 20px;
+  border-bottom: 0;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.04);
+}
+
+.cell { min-width: 0; overflow-wrap: anywhere; }
+.cell-total { font-weight: 700; }
 
 .read-cell {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
   width: 100%;
-  gap: 8px;
 }
 
-.edit-inline {
-  width: 100%;
+.edit-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d0d0d0;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.edit-inline { width: 100%; }
+.edit-label {
+  display: none;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .invested-input {
   width: 100%;
-  border: 1px solid #cfcfcf;
-  border-radius: 8px;
-  padding: 6px 8px;
-  background: #ffffff;
-  color: #111111;
+  min-height: 3rem;
+  padding: 0.75rem;
+  border: 2px solid #111;
+  border-radius: 12px;
+  background: #fff;
+  color: #111;
+  /* 16px evita o zoom automático do iOS ao focar o campo */
+  font-size: 16px;
 }
 
-.edit-button {
-  border: 0;
-  background: transparent;
-  color: #111111;
+.edit-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.edit-action {
+  flex: 1;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
   font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 6px;
+  touch-action: manipulation;
 }
 
-.edit-button:hover {
-  background: rgba(0, 0, 0, 0.05);
+.edit-action-save { border: 0; background: #111; color: #fff; }
+.edit-action-cancel { border: 1px solid #cfcfcf; background: #fff; color: #111; }
+
+/*
+ * Mobile: cada mês vira um card, sem rolagem horizontal.
+ * Todos os dados ficam visíveis de uma vez, inclusive ao editar.
+ */
+@media (max-width: 768px) {
+  .header-table { display: none; }
+
+  .investment-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    border: 1px solid #e2e2e2;
+    border-radius: 16px;
+  }
+
+  .item-table-last { border-radius: 16px; }
+
+  .cell::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #666;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .cell-value { font-size: 1rem; line-height: 1.35; }
+
+  .cell-month .cell-value,
+  .cell-date .cell-value { font-weight: 700; }
+
+  .cell-editable,
+  .cell-total { grid-column: 1 / -1; }
+
+  .cell-total {
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e2e2;
+  }
+
+  .cell-total .cell-value { font-size: 1.25rem; }
+
+  .read-cell { justify-content: flex-start; gap: 0.75rem; }
+  .edit-button { margin-left: auto; }
+
+  .is-editing {
+    border-color: #111;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .edit-label { display: block; }
+}
+
+@media (max-width: 360px) {
+  .investment-row { grid-template-columns: 1fr; }
+  .cell-editable, .cell-total { grid-column: auto; }
 }

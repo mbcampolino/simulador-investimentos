@@ -22,6 +22,11 @@ export type ChartOptions = {
   yaxis: ApexYAxis | any;
   title: ApexTitleSubtitle | any;
   colors: ApexOptions | any;
+  responsive?: any;
+  legend?: any;
+  stroke?: any;
+  dataLabels?: any;
+  grid?: any;
 };
 
 @Component({
@@ -110,9 +115,27 @@ export class ResultsFixedInvestmentsComponent {
         }
       ],
       chart: {
-        height: 200,
+        height: 240,
         type: "line",
+        width: "100%",
+        toolbar: { show: false },
+        zoom: { enabled: false },
+        animations: { enabled: false }
       },
+      responsive: [
+        {
+          breakpoint: 768,
+          options: {
+            chart: { height: 220 },
+            legend: { position: "bottom" },
+            xaxis: { tickAmount: 6, labels: { rotate: 0, hideOverlappingLabels: true } }
+          }
+        }
+      ],
+      legend: { position: "bottom" },
+      stroke: { width: 3, curve: "smooth" },
+      dataLabels: { enabled: false },
+      grid: { padding: { left: 8, right: 12 } },
       colors: ['#909090','#000000'],
       title: {
         text: ""

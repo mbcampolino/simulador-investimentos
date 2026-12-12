@@ -5,12 +5,12 @@
 
     <div>
       <p class="label_input money unselected">valor inicial</p>
-      <input currencyMask [(ngModel)]="fixedService.model.initialValue" [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',', align: 'left', allowNegative : true }" />
+      <input inputmode="decimal" autocomplete="off" currencyMask [(ngModel)]="fixedService.model.initialValue" [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',', align: 'left', allowNegative : true }" />
     </div>
 
     <div>
       <p class="label_input unselected">aporte mensal</p>
-      <input currencyMask [(ngModel)]="fixedService.model.monthlyValue" [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',', align: 'left', allowNegative : true }" />
+      <input inputmode="decimal" autocomplete="off" currencyMask [(ngModel)]="fixedService.model.monthlyValue" [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',', align: 'left', allowNegative : true }" />
     </div>
 
     <div>
@@ -21,7 +21,7 @@
     <div class="row p-0 m-0">
       <p class="label_input unselected">tempo de investimento</p>
       <div class="col">
-        <input type="number" [(ngModel)]="fixedService.model.dueDate" min="1" step="1" pattern="[0-9]" oninput="this.value=(parseInt(this.value)||0)">
+        <input type="number" inputmode="numeric" [(ngModel)]="fixedService.model.dueDate" min="1" step="1" pattern="[0-9]" oninput="this.value=(parseInt(this.value)||0)">
       </div>
       <div class="col-5">
         <app-switch-context [isOn]="fixedService.model.dueDateType == 'mês'" nameOn="mes" nameOff="ano" (newItemEvent)="updateInvestmentTime($event)" />
@@ -31,14 +31,53 @@
     <div class="row p-0 m-0" >
       <p class="label_input unselected">taxa de juros</p>
       <div class="col percentInput">
-        <input type="number" [(ngModel)]="fixedService.model.taxValue">
+        <input type="number" inputmode="decimal" step="0.01" [(ngModel)]="fixedService.model.taxValue">
         <span class="unselected">%</span>
       </div>
       <div class="col-5">
         <app-switch-context [isOn]="fixedService.model.taxType == 'mês'" nameOn="mês" nameOff="ano" (newItemEvent)="updateTax($event)"></app-switch-context>
       </div>
 
-      <p class="label_current_tax_selic unselected" *ngIf="fixedService.currentSelic!=0">taxa selic atual ({{fixedService.currentSelic}}%) ano</p>
+      <div class="rates-card" aria-live="polite">
+        <p class="rates-title">cotações atuais</p>
+
+        <p class="rates-status" *ngIf="fixedService.ratesLoading">
+          buscando CDI e Selic no Banco Central…
+        </p>
+
+        <ng-container *ngIf="!fixedService.ratesLoading && !fixedService.ratesError">
+          <div class="rate-row">
+            <div>
+              <span class="rate-name">CDI</span>
+              <strong class="rate-value">{{ fixedService.currentCdi | number: '1.2-2' }}% ao ano</strong>
+              <span class="rate-date" *ngIf="fixedService.cdiDate">em {{ fixedService.cdiDate }}</span>
+            </div>
+            <button type="button" class="rate-use" (click)="useRate(fixedService.currentCdi)">
+              usar CDI
+            </button>
+          </div>
+
+          <div class="rate-row">
+            <div>
+              <span class="rate-name">Selic</span>
+              <strong class="rate-value">{{ fixedService.currentSelic | number: '1.2-2' }}% ao ano</strong>
+              <span class="rate-date" *ngIf="fixedService.selicDate">em {{ fixedService.selicDate }}</span>
+            </div>
+            <button type="button" class="rate-use" (click)="useRate(fixedService.currentSelic)">
+              usar Selic
+            </button>
+          </div>
+
+          <p class="rates-source">fonte: Banco Central do Brasil</p>
+        </ng-container>
+
+        <div class="rates-error" *ngIf="!fixedService.ratesLoading && fixedService.ratesError">
+          <p>não consegui buscar o CDI e a Selic agora.</p>
+          <button type="button" class="rate-use" (click)="fixedService.loadCurrentRates()">
+            tentar de novo
+          </button>
+        </div>
+      </div>
 
     </div>
 

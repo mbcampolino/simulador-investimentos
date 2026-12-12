@@ -30,7 +30,7 @@
         </div>
       </div>
 
-      <div style="text-align:center; padding: 0;z-index: -10;">
+      <div class="chart-wrap">
 
         <apx-chart
           [series]="chartOptions.series"
@@ -39,9 +39,16 @@
           [yaxis]="chartOptions.yaxis"
           [title]="chartOptions.title"
           [colors]="chartOptions.colors"
+          [responsive]="chartOptions.responsive"
+          [legend]="chartOptions.legend"
+          [stroke]="chartOptions.stroke"
+          [dataLabels]="chartOptions.dataLabels"
+          [grid]="chartOptions.grid"
         ></apx-chart>
 
       </div>
+
+    <p class="table-hint">toque em <strong>Editar</strong> em um mês para mudar o valor investido. O restante é recalculado na hora.</p>
 
     <div class="table-scroll">
       <div class="table-inner">
